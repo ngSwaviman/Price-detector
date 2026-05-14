@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>M.B Optics | Lens & Frame Price Checker - Invoice Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            position: relative;
+        }
+
+        .price-card {
+            max-width: 1480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0a2b3e;
+            padding: 1.25rem 1.5rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: clamp(1.4rem, 6vw, 1.9rem);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header h1:before {
+            content: "👓";
+            font-size: clamp(1.5rem, 5vw, 2rem);
+        }
+
+        .header p {
+            margin-top: 8px;
+            opacity: 0.85;
+            font-size: clamp(0.75rem, 3vw, 0.9rem);
+        }
+
+        .config-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: #fefefe;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .options-panel {
+            flex: 2;
+            min-width: 280px;
+        }
+
+        .price-preview {
+            flex: 1.3;
+            min-width: 280px;
+            background: #f8fafd;
+            border-radius: 1.6rem;
+            padding: 1.2rem;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.02), 0 8px 20px -8px rgba(0,0,0,0.1);
+        }
+
+        .opt-group {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #eef2f6;
+        }
+
+        .opt-group label.primary-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #1e2f3e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2c7da0;
+            padding-left: 12px;
+        }
+
+        .radio-group, .select-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .radio-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            background: #f9fbfd;
+            padding: 8px 14px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .radio-option.selected {
+            background: #e6f4ff;
+            border-color: #2c7da0;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #1f6e8c;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        select, input {
+            background: white;
+            border: 1px solid #ccd7e4;
+            padding: 8px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .deg-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .deg-input {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .deg-input input {
+            width: 100%;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .checkbox-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .frame-section {
+            padding: 0 1.5rem 1rem 1.5rem;
+            background: #fefefe;
+        }
+
+        .frame-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e2f3e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2c7da0;
+            padding-left: 12px;
+        }
+
+        .frame-table-container {
+            overflow-x: auto;
+            border-radius: 1.2rem;
+            border: 1px solid #e2e8f0;
+            background: white;
+            margin-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        th {
+            background: #eef2fa;
+            font-weight: 700;
+            color: #1e2f3e;
+        }
+
+        td input, td select {
+            width: 100%;
+            min-width: 80px;
+            padding: 8px 8px;
+        }
+
+        .remove-frame {
+            background: #dc2626;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .add-frame-btn {
+            background: #2c7da0;
+            padding: 8px 20px;
+            width: auto;
+            margin-top: 5px;
+            font-size: 0.85rem;
+        }
+
+        .total-discount-info {
+            background: #eef2fa;
+            padding: 8px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .total-price {
+            font-size: clamp(1.6rem, 6vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #1f5e7a, #0e3e52);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 10px 0;
+        }
+
+        .price-badge {
+            background: #eef2fa;
+            border-radius: 1.8rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .eye-breakdown {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .eye-card {
+            background: white;
+            border-radius: 1.3rem;
+            padding: 0.7rem;
+            text-align: center;
+            flex: 1;
+            border: 1px solid #e2ecf3;
+        }
+
+        .eye-price {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1d6f8b;
+        }
+
+        .both-eye-tag {
+            background: #e2f0f5;
+            border-radius: 40px;
+            display: inline-block;
+            padding: 5px 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        button {
+            background: #1f6e8c;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .footnote {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 0.9rem;
+            background: #f2f6fc;
+            color: #4c6a7c;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 550px;
+            width: 100%;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #3d5a6c;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 32px;
+            border: 1px solid #ccd7e4;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1.2rem;
+        }
+
+        .btn-cancel {
+            background: #9eabb6;
+        }
+
+        /* GREEN SCREEN SUCCESS OVERLAY */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #00c853, #009624);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+
+        .success-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .success-content {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 2rem 2.5rem;
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.25);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+            max-width: 90%;
+            width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .order-code {
+            background: #1f6e8c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: monospace;
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin: 12px 0;
+        }
+
+        .order-summary {
+            background: #eef2fa;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .order-summary div {
+            margin: 6px 0;
+        }
+
+        .price-highlight {
+            font-weight: 800;
+            color: #1f6e8c;
+            font-size: 1.1rem;
+        }
+
+        .close-success-btn {
+            background: #1f6e8c;
+            margin-top: 1rem;
+            margin-right: 0.8rem;
+            padding: 10px 20px;
+            width: auto;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .invoice-btn {
+            background: #2c7da0;
+            margin-top: 1rem;
+            padding: 10px 20px;
+            width: auto;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .invoice-btn:hover, .close-success-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 560px) {
+            .success-content { padding: 1.2rem; width: 95%; }
+            .order-code { font-size: 1rem; padding: 6px 12px; }
+        }
+
+        /* Print styles for invoice */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .success-overlay, .success-overlay * {
+                visibility: visible;
+            }
+            .success-overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                background: white;
+                color: black;
+            }
+            .success-content {
+                box-shadow: none;
+                padding: 0.5rem;
+                max-width: 100%;
+                width: 100%;
+            }
+            .close-success-btn, .invoice-btn {
+                display: none;
+            }
+            .action-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="price-card">
+    <div class="header">
+        <h1>M.B Optics Lens & Frame Pricer</h1>
+        <p>Lens Options · Frame Selection (Add/Remove) · Discount % · Order with Invoice Generator</p>
+    </div>
+    <div class="config-grid">
+        <div class="options-panel">
+            <div class="opt-group">
+                <label class="primary-label">🔘 Lens Type</label>
+                <div class="radio-group">
+                    <label class="radio-option"><input type="radio" name="lensType" value="single" checked> Single Vision</label>
+                    <label class="radio-option"><input type="radio" name="lensType" value="bifocal"> Bifocal</label>
+                    <label class="radio-option"><input type="radio" name="lensType" value="progressive"> Progressive</label>
+                </div>
+            </div>
+            <div class="opt-group">
+                <label class="primary-label">🏷️ Lens Brand</label>
+                <select id="lensBrandSelect">
+                    <option value="local"selected>Local</option>
+                    <option value="zeiss" >National Brand</option>
+                    <option value="crizal">International Brand</option>
+                </select>
+            </div>
+            <div class="opt-group">
+                <label class="primary-label">📏 Degree / Power (Sphere)</label>
+                <div class="deg-row">
+                    <div class="deg-input"><span>👁️ Right Eye</span><input type="number" id="rightDeg" value="-1.25" step="0.25"></div>
+                    <div class="deg-input"><span>👁️ Left Eye</span><input type="number" id="leftDeg" value="-0.75" step="0.25"></div>
+                </div>
+                <div class="checkbox-wrap"><input type="checkbox" id="samePowerCheckbox"><label>🔁 Same power for both eyes</label></div>
+            </div>
+            <div class="opt-group">
+    <label class="primary-label">📄 Add-on</label>
+    <div class="radio-group">
+        <label class="radio-option">
+            <input type="radio" name="rxType" value="normal" checked>
+            Normal
+        </label>
+
+        <label class="radio-option">
+            <input type="radio" name="rxType" value="rx">
+            RX
+        </label>
+    </div>
+</div>
+            <div class="opt-group">
+                <label class="primary-label">🌞 Day & Night Adaptation</label>
+                <div class="radio-group">
+                    <label class="radio-option"><input type="radio" name="dayNight" value="standard" checked> Standard</label>
+                    <label class="radio-option"><input type="radio" name="dayNight" value="night"> Day&Night</label>
+                    <label class="radio-option"><input type="radio" name="dayNight" value="bluecut"> Bluecut(Antireflection)</label>
+                    <label class="radio-option"><input type="radio" name="dayNight" value="full"> Bluecut With Day&Night</label>
+                </div>
+            </div>
+        </div>
+        <div class="price-preview">
+            <div class="price-card-display">
+                <span class="both-eye-tag">💰 LENS TOTAL (BOTH EYES)</span>
+                <div class="total-price" id="totalBothPrice">₹---</div>
+                <div class="price-badge">
+                    <div style="font-weight: 600;">⚡ Lens Breakdown</div>
+                    <div class="eye-breakdown">
+                        <div class="eye-card"><div class="eye-title">RIGHT</div><div class="eye-price" id="rightEyePrice">₹0</div><div id="rightPowerDetail"></div></div>
+                        <div class="eye-card"><div class="eye-title">LEFT</div><div class="eye-price" id="leftEyePrice">₹0</div><div id="leftPowerDetail"></div></div>
+                    </div>
+                    <div id="extraDetails" style="font-size: 0.7rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="frame-section">
+        <div class="frame-title">🕶️ FRAME SELECTION (Add multiple frames, discount %)</div>
+        <div class="frame-table-container">
+            <table id="frameTable">
+                <thead>
+                    <tr><th>Sl. No.</th><th>Frame Brand</th><th>Price (₹)</th><th>Quantity</th><th>Discount (%)</th><th>Total After Disc (₹)</th><th>Action</th></tr>
+                </thead>
+                <tbody id="frameTableBody"></tbody>
+            </table>
+        </div>
+        <button id="addFrameBtn" class="add-frame-btn">+ Add Frame</button>
+        <div class="total-discount-info" id="frameTotalDisplay">💰 Frames Subtotal: ₹0 | Total Discount: ₹0 | Final Frames Amount: ₹0</div>
+    </div>
+
+    <div style="padding: 0 1.5rem 1rem 1.5rem;">
+        <button id="bookingMainBtn" style="background:#1f6e8c;">📋 PROCEED TO BOOKING → </button>
+    </div>
+    <div class="footnote">🔍 Frames can be added/removed. Enter price  Discount options 10%,15%,20%. Order success includes INVOICE GENERATION & PRINT.</div>
+</div>
+
+<!-- Modal for Personal Details -->
+<div id="bookingModal" class="modal">
+    <div class="modal-content">
+        <h2>📝 Complete Your Order Details</h2>
+        <div class="form-group"><label>Full Name *</label><input type="text" id="modalName" placeholder="Customer Name"></div>
+        <div class="form-group"><label>Contact Number *</label><input type="tel" id="modalPhone" placeholder="Mobile Number"></div>
+        <div class="form-group"><label>Age</label><input type="number" id="modalAge" placeholder="Age"></div>
+        <div class="form-group"><label>Address</label><textarea id="modalAddress" rows="2" placeholder="Delivery / Billing Address"></textarea></div>
+        <div class="modal-buttons">
+            <button id="confirmOrderBtn">✅ CONFIRM ORDER</button>
+            <button id="cancelModalBtn" class="btn-cancel">✖ CANCEL</button>
+        </div>
+    </div>
+</div>
+
+<!-- GREEN SCREEN SUCCESS OVERLAY WITH INVOICE OPTION -->
+<div id="successOverlay" class="success-overlay">
+    <div class="success-content">
+        <div class="success-icon">🎉</div>
+        <h2>ORDER PLACED SUCCESSFULLY!</h2>
+        <div id="orderCodeDisplay" class="order-code">MBX7K9P</div>
+        <p style="margin-top: 5px;">Order Confirmation Code</p>
+        <div id="orderSummaryDetails" class="order-summary">
+            <!-- Dynamic order summary will appear here -->
+        </div>
+        <div class="action-buttons">
+            <button id="invoiceDownloadBtn" class="invoice-btn">🧾 GENERATE INVOICE / PRINT</button>
+            <button id="closeSuccessBtn" class="close-success-btn">PLACE NEW ORDER</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- LENS PRICING ENGINE (₹) ----------
+        BASE_PRICE_PER_EYE = 113.99;
+        LENS_TYPE_FACTOR = { single: 1.0, bifocal: 1.3, progressive: 1.85 };
+        BRAND_COEFF = { local: 1.2, zeiss: 2, crizal: 2.5 };
+        DAYNIGHT_ADDON = { standard: 15, night: 139.65, bluecut: 311.65, full: 359.82 };
+
+          
+        
+
+        function getPowerSurcharge(v) {
+            let absPower = Math.abs(v);
+            let extra = 0;
+            if (absPower > 6.0) extra = 34.0;
+            else if (absPower > 4.0) extra = 22.0;
+            else if (absPower > 2.0) extra = 12.0;
+            else if (absPower > 1.0) extra = 5.0;
+            if (v <= -5.0) extra += 5;
+            if (v >= 5.0) extra += 5;
+            return extra;
+        }
+        function calculateEyePrice(lensType, brandKey, dayNightKey, sphere) {
+
+    let baseWithType = BASE_PRICE_PER_EYE * LENS_TYPE_FACTOR[lensType];
+    let afterBrand = baseWithType * BRAND_COEFF[brandKey];
+    let afterPower = afterBrand + getPowerSurcharge(sphere);
+
+    let finalPrice = afterPower + DAYNIGHT_ADDON[dayNightKey];
+
+    // RX increases price by 40%
+    if(getRxType() === 'rx') {
+        finalPrice = finalPrice * 1.32;
+    }
+
+    return Math.round(finalPrice * 100) / 100;
+}
+        // Lens DOM
+        const lensRadios = document.querySelectorAll('input[name="lensType"]');
+        const brandSelect = document.getElementById('lensBrandSelect');
+        const rightDeg = document.getElementById('rightDeg');
+        const leftDeg = document.getElementById('leftDeg');
+        const samePower = document.getElementById('samePowerCheckbox');
+        const dayNightRadios = document.querySelectorAll('input[name="dayNight"]');
+        const rxRadios = document.querySelectorAll('input[name="rxType"]');
+        const totalSpan = document.getElementById('totalBothPrice');
+        const rightPriceSpan = document.getElementById('rightEyePrice');
+        const leftPriceSpan = document.getElementById('leftEyePrice');
+        const rightPowerDetail = document.getElementById('rightPowerDetail');
+        const leftPowerDetail = document.getElementById('leftPowerDetail');
+        const extraSpan = document.getElementById('extraDetails');
+
+        function getLensType() { for(let r of lensRadios) if(r.checked) return r.value; return 'single'; }
+        function getDayNight() { for(let r of dayNightRadios) if(r.checked) return r.value; return 'standard'; }
+        function getRxType() { for(let r of rxRadios) if(r.checked) return r.value; return 'normal'; }
+        function syncPower() { if(samePower.checked) { let rv = parseFloat(rightDeg.value); if(!isNaN(rv)) leftDeg.value = rv; } }
+        function updateLensUI() {
+            syncPower();
+            let type = getLensType();
+            let brand = brandSelect.value;
+            let dn = getDayNight();
+            let rx = getRxType();
+            let rVal = parseFloat(rightDeg.value) || 0;
+            let lVal = parseFloat(leftDeg.value) || 0;
+            let rPrice = calculateEyePrice(type, brand, dn, rVal);
+            let lPrice = calculateEyePrice(type, brand, dn, lVal);
+            let total = rPrice + lPrice;
+            rightPriceSpan.innerText = `₹${rPrice.toFixed(2)}`;
+            leftPriceSpan.innerText = `₹${lPrice.toFixed(2)}`;
+            totalSpan.innerText = `₹${total.toFixed(2)}`;
+            rightPowerDetail.innerText = `${rVal.toFixed(2)} D`;
+            leftPowerDetail.innerText = `${lVal.toFixed(2)} D`;
+            let lensRead = {single:'Single Vision', bifocal:'Bifocal', progressive:'Progressive'}[type];
+            let brandRead = brandSelect.options[brandSelect.selectedIndex]?.text.split(' ')[0];
+            let dnRead = {standard:'Standard', night:'Day&Night', bluecut:'Bluecut AR', full:'Bluecut+Day&Night'}[dn];
+            extraSpan.innerHTML = `${lensRead} · ${brandRead} · ${dnRead}`;
+        }
+        function highlightRadios() { document.querySelectorAll('.radio-option').forEach(opt => { let inp = opt.querySelector('input'); if(inp?.checked) opt.classList.add('selected'); else opt.classList.remove('selected'); }); }
+        
+        // ---------- FRAME LOGIC (Dynamic, user enters price) ----------
+        let frameRows = [];
+        const frameTbody = document.getElementById('frameTableBody');
+        const frameTotalDisplay = document.getElementById('frameTotalDisplay');
+        const frameBrandOptions = ["Local","Ray-Ban", "Scott", "Titan",  "Fastrack" ];
+        
+        function calculateFrameTotals() {
+            let subtotal = 0;
+            let totalDiscountAmount = 0;
+            frameRows.forEach(row => {
+                let price = parseFloat(row.price) || 0;
+                let qty = parseInt(row.qty) || 1;
+                let discPer = parseFloat(row.discount) || 0;
+                let itemTotal = price * qty;
+                let discAmount = itemTotal * (discPer / 100);
+                subtotal += itemTotal;
+                totalDiscountAmount += discAmount;
+            });
+            let finalAmount = subtotal - totalDiscountAmount;
+            frameTotalDisplay.innerText = `💰 Frames Subtotal: ₹${subtotal.toFixed(2)} | Total Discount: ₹${totalDiscountAmount.toFixed(2)} | Final Frames Amount: ₹${finalAmount.toFixed(2)}`;
+            return { subtotal, totalDiscount: totalDiscountAmount, finalAmount };
+        }
+        
+        function renderFrameTable() {
+            frameTbody.innerHTML = '';
+            frameRows.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                const tdSl = document.createElement('td'); tdSl.innerText = idx+1;
+                const tdBrand = document.createElement('td');
+                const brandSelectHtml = document.createElement('select');
+                frameBrandOptions.forEach(b => {
+                    const opt = document.createElement('option');
+                    opt.value = b;
+                    opt.textContent = b;
+                    if(row.brand === b) opt.selected = true;
+                    brandSelectHtml.appendChild(opt);
+                });
+                brandSelectHtml.addEventListener('change', (e) => { row.brand = e.target.value; renderFrameTable(); });
+                tdBrand.appendChild(brandSelectHtml);
+                
+                const tdPrice = document.createElement('td');
+                const priceInp = document.createElement('input');
+                priceInp.type = 'number';
+                priceInp.value = row.price === "" ? "" : row.price;
+                priceInp.placeholder = "Enter ₹";
+                priceInp.step = "10";
+                priceInp.style.width = "110px";
+                priceInp.addEventListener('input', (e) => { row.price = e.target.value === "" ? "" : parseFloat(e.target.value); });
+                priceInp.addEventListener('blur', () => { if(row.price === "" || isNaN(row.price)) row.price = 0; renderFrameTable(); });
+                tdPrice.appendChild(priceInp);
+                
+                const tdQty = document.createElement('td');
+                const qtyInp = document.createElement('input');
+                qtyInp.type = 'number';
+                qtyInp.value = row.qty;
+                qtyInp.min = "1";
+                qtyInp.style.width = "70px";
+                qtyInp.addEventListener('input', (e) => { row.qty = parseInt(e.target.value) || 1; renderFrameTable(); });
+                tdQty.appendChild(qtyInp);
+                
+                const tdDisc = document.createElement('td');
+                const discSelect = document.createElement('select');
+                [0,10,15,20].forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.textContent = d+"%";
+                    if(row.discount == d) opt.selected = true;
+                    discSelect.appendChild(opt);
+                });
+                discSelect.addEventListener('change', (e) => { row.discount = parseInt(e.target.value); renderFrameTable(); });
+                tdDisc.appendChild(discSelect);
+                
+                const tdTotal = document.createElement('td');
+                let price = parseFloat(row.price) || 0;
+                let qty = parseInt(row.qty) || 1;
+                let discPer = parseFloat(row.discount) || 0;
+                let itemTotal = price * qty;
+                let finalItem = itemTotal - (itemTotal * discPer/100);
+                tdTotal.innerText = `₹${finalItem.toFixed(2)}`;
+                
+                const tdAction = document.createElement('td');
+                const rmBtn = document.createElement('button');
+                rmBtn.innerText = '✖';
+                rmBtn.className = 'remove-frame';
+                rmBtn.style.background = '#b91c1c';
+                rmBtn.onclick = () => { frameRows.splice(idx,1); renderFrameTable(); };
+                tdAction.appendChild(rmBtn);
+                tr.append(tdSl, tdBrand, tdPrice, tdQty, tdDisc, tdTotal, tdAction);
+                frameTbody.appendChild(tr);
+            });
+            calculateFrameTotals();
+        }
+        
+        document.getElementById('addFrameBtn').addEventListener('click', () => {
+            frameRows.push({ brand: "Lenskart", price: "", qty: 1, discount: 0 });
+            renderFrameTable();
+        });
+        
+        // Initialize with one default frame (empty price)
+        frameRows.push({ brand: "Ray-Ban", price: "", qty: 1, discount: 0 });
+        renderFrameTable();
+        
+        function bindLensEvents() {
+            lensRadios.forEach(r => r.addEventListener('change', () => { updateLensUI(); highlightRadios(); }));
+            dayNightRadios.forEach(r => r.addEventListener('change', () => { updateLensUI(); highlightRadios(); }));
+            rxRadios.forEach(r => r.addEventListener('change', () => {
+    updateLensUI();
+    highlightRadios();
+}));
+            brandSelect.addEventListener('change', updateLensUI);
+            rightDeg.addEventListener('input', () => { if(samePower.checked) leftDeg.value = rightDeg.value; updateLensUI(); });
+            leftDeg.addEventListener('input', () => { if(samePower.checked) rightDeg.value = leftDeg.value; updateLensUI(); });
+            samePower.addEventListener('change', () => { if(samePower.checked) { let rv = parseFloat(rightDeg.value); if(!isNaN(rv)) leftDeg.value = rv; } updateLensUI(); });
+            [rightDeg, leftDeg].forEach(inp => inp.addEventListener('blur', function() { let v = parseFloat(this.value); if(isNaN(v)) this.value = 0; else this.value = v.toFixed(2); updateLensUI(); }));
+        }
+        
+        function getTotalLensCost() {
+            let type = getLensType(), brand = brandSelect.value, dn = getDayNight();
+            let rVal = parseFloat(rightDeg.value)||0, lVal = parseFloat(leftDeg.value)||0;
+            return calculateEyePrice(type, brand, dn, rVal) + calculateEyePrice(type, brand, dn, lVal);
+        }
+        
+        function generateRandomOrderCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+        
+        // Store order data for invoice
+        let currentOrderData = null;
+        
+        function showGreenScreenSuccess() {
+            const name = document.getElementById('modalName').value.trim();
+            const phone = document.getElementById('modalPhone').value.trim();
+            if(!name || !phone){
+                alert("⚠️ Please fill Name and Contact Number");
+                return false;
+            }
+            
+            // Validate frame prices
+            let invalidFrame = false;
+            for(let row of frameRows) {
+                let price = parseFloat(row.price);
+                if(isNaN(price) || price <= 0) {
+                    invalidFrame = true;
+                    break;
+                }
+            }
+            if(invalidFrame) {
+                alert("❌ Please enter valid price (>0) for all frames before placing order.");
+                return false;
+            }
+            
+            const age = document.getElementById('modalAge').value.trim();
+            const address = document.getElementById('modalAddress').value.trim();
+            const lensTotal = getTotalLensCost();
+            const frameCalc = calculateFrameTotals();
+            const grandTotal = lensTotal + frameCalc.finalAmount;
+            const orderCode = generateRandomOrderCode();
+            const orderDate = new Date().toLocaleString();
+            
+            // Store order data for invoice
+            currentOrderData = {
+                orderCode, orderDate, name, phone, age, address,
+                lensTotal, frameCalc, grandTotal,
+                lensType: getLensType(), lensBrand: brandSelect.value, dayNight: getDayNight(),
+                rightPower: parseFloat(rightDeg.value)||0, leftPower: parseFloat(leftDeg.value)||0,
+                frames: JSON.parse(JSON.stringify(frameRows))
+            };
+            
+            document.getElementById('orderCodeDisplay').innerHTML = orderCode;
+            
+            // Build frame details
+            let frameDetailsHtml = '';
+            frameRows.forEach((row, idx) => {
+                let price = parseFloat(row.price)||0;
+                let qty = parseInt(row.qty)||1;
+                let disc = parseFloat(row.discount)||0;
+                let itemTotal = price * qty;
+                let finalItem = itemTotal - (itemTotal * disc/100);
+                let discText = disc > 0 ? `${disc}% off` : '';
+                frameDetailsHtml += `<div style="margin: 5px 0;">${idx+1}. <strong>${escapeHtml(row.brand)}</strong> x${qty} @ ₹${price.toFixed(2)} → <span class="price-highlight">₹${finalItem.toFixed(2)}</span> ${discText}</div>`;
+            });
+            
+            const lensTypeReadable = {single:'Single Vision', bifocal:'Bifocal', progressive:'Progressive'}[getLensType()];
+            const brandReadable = brandSelect.options[brandSelect.selectedIndex]?.text;
+            const dayNightReadable = {standard:'Standard', night:'Day&Night', bluecut:'Bluecut AR', full:'Bluecut+Day&Night'}[getDayNight()];
+            
+            const orderSummaryHtml = `
+                <div><strong>🧑 Customer:</strong> ${escapeHtml(name)}</div>
+                <div><strong>📞 Contact:</strong> ${escapeHtml(phone)}</div>
+                <div><strong>📍 Address:</strong> ${escapeHtml(address) || '—'}</div>
+                <div><strong>📅 Date:</strong> ${orderDate}</div>
+                <hr style="margin:8px 0;">
+                <div><strong>🔬 Lens Details:</strong></div>
+                <div>Type: ${lensTypeReadable}</div>
+                <div>Brand: ${escapeHtml(brandReadable)}</div>
+                <div>Adaptation: ${dayNightReadable}</div>
+                <div>Right: ${(parseFloat(rightDeg.value)||0).toFixed(2)} D | Left: ${(parseFloat(leftDeg.value)||0).toFixed(2)} D</div>
+                <div><strong>Lens Amount:</strong> <span class="price-highlight">₹${lensTotal.toFixed(2)}</span></div>
+                <hr style="margin:8px 0;">
+                <div><strong>🕶️ Frame Items:</strong></div>
+                ${frameDetailsHtml}
+                <div><strong>Frames Subtotal:</strong> ₹${frameCalc.subtotal.toFixed(2)}</div>
+                <div><strong>Total Discount:</strong> -₹${frameCalc.totalDiscount.toFixed(2)}</div>
+                <div><strong>Final Frames:</strong> <span class="price-highlight">₹${frameCalc.finalAmount.toFixed(2)}</span></div>
+                <hr style="margin:8px 0;">
+                <div style="font-size: 1rem;"><strong>💰 GRAND TOTAL:</strong> <span style="font-size: 1.3rem; color:#1f6e8c;">₹${grandTotal.toFixed(2)}</span></div>
+                <div style="margin-top: 8px; color: #00a844;">✅ Order Confirmed | M.B Optics</div>
+            `;
+            
+            document.getElementById('orderSummaryDetails').innerHTML = orderSummaryHtml;
+            document.getElementById('successOverlay').classList.add('active');
+            document.getElementById('bookingModal').classList.remove('active');
+            
+            // Clear form fields
+            document.getElementById('modalName').value = '';
+            document.getElementById('modalPhone').value = '';
+            document.getElementById('modalAge').value = '';
+            document.getElementById('modalAddress').value = '';
+            
+            return true;
+        }
+        
+        // INVOICE GENERATION & PRINT
+        function printInvoice() {
+            if (!currentOrderData) {
+                alert("No order data to generate invoice.");
+                return;
+            }
+            const data = currentOrderData;
+            const lensReadable = {single:'Single Vision', bifocal:'Bifocal', progressive:'Progressive'}[data.lensType];
+            const brandReadable = document.querySelector('#lensBrandSelect option[value="'+data.lensBrand+'"]')?.text || data.lensBrand;
+            const dnReadable = {standard:'Standard', night:'Day&Night', bluecut:'Bluecut AR', full:'Bluecut+Day&Night'}[data.dayNight];
+            
+            let frameItemsHtml = '';
+            data.frames.forEach((f, idx) => {
+                let price = parseFloat(f.price)||0;
+                let qty = parseInt(f.qty)||1;
+                let disc = parseFloat(f.discount)||0;
+                let total = price * qty;
+                let finalTotal = total - (total * disc/100);
+                frameItemsHtml += `<tr style="border-bottom:1px solid #ddd;">
+                    <td style="padding:8px;">${idx+1}</td>
+                    <td style="padding:8px;">${escapeHtml(f.brand)}</td>
+                    <td style="padding:8px; text-align:right;">₹${price.toFixed(2)}</td>
+                    <td style="padding:8px; text-align:center;">${qty}</td>
+                    <td style="padding:8px; text-align:right;">${disc}%</td>
+                    <td style="padding:8px; text-align:right;">₹${finalTotal.toFixed(2)}</td>
+                </tr>`;
+            });
+            
+            const invoiceHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset="UTF-8"><title>M.B Optics Invoice - ${data.orderCode}</title>
+            <style>
+                body { font-family: 'Segoe UI', system-ui, sans-serif; padding: 2rem; max-width: 800px; margin: auto; }
+                .invoice-box { border: 1px solid #ccc; padding: 20px; border-radius: 16px; }
+                .header { text-align: center; margin-bottom: 20px; }
+                .header h1 { color: #0a2b3e; margin:0; }
+                .order-code { background: #1f6e8c; color: white; padding: 6px 12px; display: inline-block; border-radius: 30px; }
+                .details-table { width:100%; margin:15px 0; border-collapse: collapse; }
+                .details-table td { padding: 6px; border: none; }
+                table.items { width:100%; border-collapse: collapse; margin-top: 15px; }
+                table.items th { background: #eef2fa; padding: 10px; text-align: left; }
+                .total-row { font-weight: bold; font-size: 1.2rem; text-align: right; margin-top: 15px; border-top:2px solid #333; padding-top:10px; }
+                .footer { text-align: center; margin-top: 30px; font-size: 0.75rem; color: #555; }
+                hr { margin: 16px 0; }
+                .footer01 { text-align: right; margin-top: 30px; font-size: 0.75rem; color: #555; }
+                hr { margin: 16px 0; }
+
+            </style>
+            </head>
+            <body>
+            <div class="invoice-box">
+                <div class="header">
+                    <h1>M.B OPTICS</h1>
+                    <p>✅ Thank you for your purchase | Authorized Dealership 📞7064990549</p>
+                    <div class="order-code">ORDER #${data.orderCode}</div>
+                    <p>Date: ${data.orderDate}</p>
+                </div>
+                <hr>
+                <table class="details-table">
+                    <tr><td><strong>Name:</strong> ${escapeHtml(data.name)}</td><td><strong>Contact:</strong> ${escapeHtml(data.phone)}</td></tr>
+                    <tr><td><strong>Age:</strong> ${data.age || '—'}</td><td><strong>Address:</strong> ${escapeHtml(data.address) || '—'}</td></tr>
+                </table>
+                <h3>🔬 Lens Prescription & Price</h3>
+                <table class="details-table">
+                    <tr><td>Type: ${lensReadable}</td><td>Brand: ${escapeHtml(brandReadable)}</td></tr>
+                    <tr><td>Adaptation: ${dnReadable}</td><td>Right Power: ${data.rightPower.toFixed(2)} D | Left: ${data.leftPower.toFixed(2)} D</td></tr>
+                    <tr><td colspan="2"><strong>Lens Total:</strong> ₹${data.lensTotal.toFixed(2)}</td></tr>
+                </table>
+                <h3>🕶️ Frame Items</h3>
+                <table class="items">
+                    <thead><tr><th>#</th><th>Brand</th><th>Unit Price</th><th>Qty</th><th>Disc</th><th>Total</th></tr></thead>
+                    <tbody>${frameItemsHtml}</tbody>
+                </table>
+                <div class="total-row">
+                    Frames Subtotal: ₹${data.frameCalc.subtotal.toFixed(2)}<br>
+                    Frames Discount: -₹${data.frameCalc.totalDiscount.toFixed(2)}<br>
+                    <strong>Final Frames: ₹${data.frameCalc.finalAmount.toFixed(2)}</strong><br>
+                    <strong >GRAND TOTAL: ₹${data.grandTotal.toFixed(2)}</strong>
+                    
+                </div>
+                <div class="footer">
+                    <p>Quality & Clarity Guaranteed | This is a system generated invoice.</p>
+                </div>
+
+                <div class="footer01">
+                    
+                    <p>Authorization</p>
+                </div>
+
+            </div>
+            <script>window.onload = function() { window.print(); }<\/script>
+            </body>
+            </html>`;
+            
+            const win = window.open();
+            win.document.write(invoiceHtml);
+            win.document.close();
+        }
+        
+        function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>]/g, m=> m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+        
+        function closeSuccessAndReset() {
+            document.getElementById('successOverlay').classList.remove('active');
+            currentOrderData = null;
+        }
+        
+        // Modal handling
+        const modal = document.getElementById('bookingModal');
+        document.getElementById('bookingMainBtn').onclick = () => {
+            // quick check if any frame missing price
+            let missing = false;
+            for(let row of frameRows) {
+                if(row.price === "" || isNaN(parseFloat(row.price)) || parseFloat(row.price) <= 0) {
+                    missing = true;
+                    break;
+                }
+            }
+            if(missing) alert("⚠️ Please set valid price for all frames before proceeding.");
+            else modal.classList.add('active');
+        };
+        document.getElementById('cancelModalBtn').onclick = () => modal.classList.remove('active');
+        document.getElementById('confirmOrderBtn').onclick = showGreenScreenSuccess;
+        document.getElementById('closeSuccessBtn').onclick = closeSuccessAndReset;
+        document.getElementById('invoiceDownloadBtn').onclick = printInvoice;
+        window.onclick = (e) => { if(e.target === modal) modal.classList.remove('active'); if(e.target === document.getElementById('successOverlay')) closeSuccessAndReset(); };
+        
+        bindLensEvents();
+        updateLensUI();
+        highlightRadios();
+    })();
+</script>
+</body>
+</html>
